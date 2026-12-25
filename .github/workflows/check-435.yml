@@ -4,6 +4,7 @@ name: check-435
 on:
   push:
     branches: [check-435]
+    paths: [check-435.sh]
 permissions:
   contents: read
 jobs:

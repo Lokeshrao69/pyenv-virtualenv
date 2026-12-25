@@ -1,0 +1,33 @@
+# Temporary check for our own fork. Never include it in the pull request.
+# Goes to .github/workflows/suite-435.yml on a branch named check-435.
+# Runs what the project's tests.yml runs, on the same machines. A fork doesn't start tests.yml by itself.
+name: suite-435
+on:
+  push:
+    branches: [check-435]
+    paths: [.github/workflows/suite-435.yml]
+permissions:
+  contents: read
+jobs:
+  tests:
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - ubuntu-22.04
+          - ubuntu-22.04-arm
+          - ubuntu-24.04
+          - ubuntu-24.04-arm
+          - ubuntu-26.04
+          - ubuntu-26.04-arm
+          - macos-15
+          - macos-15-intel
+          - macos-26
+          - macos-26-intel
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v2
+      - run: git clone https://github.com/bats-core/bats-core.git --depth=1 -b v1.10.0 bats
+      - run: env bash --version
+      - run: bats/bin/bats --tap test

@@ -61,6 +61,26 @@ for state in without with; do
   done
 done
 
+echo "===== hand-edited pyvenv.cfg, with the hook"
+cfg="$PYENV_ROOT/versions/shared/pyvenv.cfg"
+cp "$cfg" saved.cfg
+check() { # description, expected, actual
+  if [ "$2" = "$3" ]; then echo "  as expected: $1: $3"; else echo "  UNEXPECTED: $1: $3 instead of $2"; unexpected=$((unexpected + 1)); fi
+}
+python_inherits() { if PYENV_VERSION=shared python -c 'import pyright' 2> /dev/null; then echo yes; else echo no; fi; }
+python3_in_path() { PYENV_VERSION=shared probe-sh | sed 's/^ *python3 in PATH: //'; }
+
+sed 's/ *= */=/' saved.cfg > "$cfg"
+grep -E '^(home|include)' "$cfg"
+check "Python itself sees the source version's packages" yes "$(python_inherits)"
+check "python3 for an inherited command" "$PYENV_ROOT/versions/shared" "$(python3_in_path)"
+
+sed 's/^\(include-system-site-packages = true\)$/\1-ish/' saved.cfg > "$cfg"
+grep -E '^(home|include)' "$cfg"
+check "Python itself sees the source version's packages" no "$(python_inherits)"
+check "python3 for an inherited command" "$PYENV_ROOT/versions/$base" "$(python3_in_path)"
+cp saved.cfg "$cfg"
+
 echo "===== time per command, for a command of the virtualenv itself"
 per_run() {
   perl -MTime::HiRes=time -e 'my $t = time; for (1..20) { system(@ARGV) == 0 or die "failed\n" } printf "%.2f", (time - $t) * 1000 / 20' "$@"

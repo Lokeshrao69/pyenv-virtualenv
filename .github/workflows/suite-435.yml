@@ -5,7 +5,7 @@ name: suite-435
 on:
   push:
     branches: [check-435]
-    paths: [.github/workflows/suite-435.yml]
+    paths: [.github/workflows/suite-435.yml, 'etc/**', 'test/**']
 permissions:
   contents: read
 jobs:

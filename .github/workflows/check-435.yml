@@ -1,0 +1,24 @@
+# Temporary check for our own fork. Never include it in the pull request.
+# Goes to .github/workflows/check-435.yml on a branch named check-435.
+name: check-435
+on:
+  push:
+    branches: [check-435]
+permissions:
+  contents: read
+jobs:
+  real:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Libraries that Python needs to build
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get -qq update
+          sudo apt-get -qq install -y build-essential libbz2-dev libffi-dev liblzma-dev libncurses-dev libreadline-dev libsqlite3-dev libssl-dev zlib1g-dev > /dev/null
+      - run: bash check-435.sh
